@@ -31,13 +31,10 @@ body{font-family:Tahoma,sans-serif;background:linear-gradient(135deg,#fef3c7,#fd
 .speak-btn:hover{transform:scale(1.08)}
 .speak-btn:active{transform:scale(.92)}
 .speak-btn.playing{animation:none;box-shadow:0 0 0 8px rgba(22,163,74,.4),0 12px 30px rgba(37,99,235,.5)}
-.speak-btn.error{background:radial-gradient(circle at 30% 30%,#fca5a5,#dc2626,#991b1b);animation:none}
 @keyframes pulseSpeak{0%,100%{box-shadow:0 12px 30px rgba(37,99,235,.5),0 0 0 0 rgba(251,191,36,.7)}50%{box-shadow:0 12px 30px rgba(37,99,235,.5),0 0 0 18px rgba(251,191,36,0)}}
 .speak-hint{font-size:12px;color:#92400e;margin-top:6px;font-weight:bold;text-align:center}
 .speak-status{font-size:11px;color:#15803d;margin-top:4px;min-height:16px;font-weight:bold;text-align:center}
 .speak-status.error{color:#dc2626}
-.letter-btn{margin-top:6px;padding:6px 16px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:bold;cursor:pointer;font-family:inherit;display:none}
-.letter-btn.show{display:block}
 .slots{display:flex;gap:8px;justify-content:center;margin-bottom:14px;direction:rtl;flex-wrap:wrap}
 .slot{width:62px;height:88px;border:3px dashed #d97706;border-radius:14px;background:linear-gradient(145deg,#fffbeb,#fef3c7);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:4px;transition:.25s cubic-bezier(.34,1.56,.64,1);position:relative;box-shadow:inset 0 2px 6px rgba(180,83,9,.1);gap:0}
 .slot.over{background:linear-gradient(145deg,#fde68a,#fcd34d);border-color:#b45309;transform:scale(1.08);box-shadow:0 6px 16px rgba(245,158,11,.45)}
@@ -125,19 +122,46 @@ body{font-family:Tahoma,sans-serif;background:linear-gradient(135deg,#fef3c7,#fd
 <div class="bear" id="bear">🐻</div>
 <div class="celebrate-overlay" id="celebrateOverlay"></div>
 <script>
-(function(){
-  var bg=document.getElementById('bgParticles');
-  for(var i=0;i<18;i++){
-    var p=document.createElement('div');
-    p.className='particle';
-    p.style.left=Math.random()*100+'%';
-    p.style.top=Math.random()*100+'%';
-    p.style.animationDelay=(Math.random()*12)+'s';
-    p.style.animationDuration=(8+Math.random()*8)+'s';
-    p.style.width=p.style.height=(8+Math.random()*12)+'px';
-    bg.appendChild(p);
-  }
-})();
+const audioUrls = {
+  "اُمید": "https://s5-3.ttsmaker-file.com/file/2027-01-01-050325_103353.mp3",
+  "مُدیر": "https://s5-6.ttsmaker-file.com/file/2027-01-01-050655_137471.mp3",
+  "دُرُست": "https://s5-1.ttsmaker-file.com/file/2027-01-01-050930_175377.mp3",
+  "دُرُشت": "https://s5-2.ttsmaker-file.com/file/2027-01-01-051009_192323.mp3",
+  "شُتُر": "https://s5-6.ttsmaker-file.com/file/2027-01-01-051136_121586.mp3",
+  "تُند": "",
+  "دُم": "",
+  "بُز": "",
+  "سُرسُره": "",
+  "سُس": "",
+  "سُست": "",
+  "اُستان": "",
+  "اُستاد": "",
+  "اُردو": "",
+  "اُردُن": "",
+  "دُرنا": "",
+  "دُنیا": "",
+  "دُزد": "",
+  "مُزد": "",
+  "سُرود": "",
+  "دُرود": "",
+  "سُم": "",
+  "رُشد": "",
+  "تُرش": "",
+  "تُرشی": "",
+  "تُرُب": "",
+  "تُرمُز": "",
+  "بُرد": "",
+  "شُد": "",
+  "شُما": "",
+  "بُرید": "",
+  "مُشت": "",
+  "شُست": "",
+  "مُردم": "",
+  "مُرداد": "",
+  "مُراد": "",
+  "مُرداب": "",
+  "مُمتاز": ""
+};
 
 const words = [
  {w:"اُمید", h:["اُ","م","ی","د"], e:"🌟"},
@@ -203,55 +227,32 @@ function getAudio(){
 function speakWord(text){
   var btn=document.getElementById('speakBtn');
   var status=document.getElementById('speakStatus');
-  var letterBtn=document.getElementById('letterBtn');
-  if(btn)btn.classList.remove('playing','error');
+  if(btn)btn.classList.remove('playing');
   if(status){status.textContent='';status.classList.remove('error');}
-  if(letterBtn)letterBtn.classList.remove('show');
   if(currentAudio){try{currentAudio.pause();}catch(e){}}
 
-  if(btn)btn.classList.add('playing');
-  if(status)status.textContent='در حال خواندن کلمه...';
-
-  var services=[
-    function(cb){
-      var url='https://translate.google.com/translate_tts?ie=UTF-8&q='+encodeURIComponent(text)+'&tl=fa&client=tw-ob';
-      var a=new Audio(url);
-      currentAudio=a;
-      a.onplaying=function(){cb(true);};
-      a.onended=function(){if(btn)btn.classList.remove('playing');if(status)status.textContent='✓ صدا پخش شد';};
-      a.onerror=function(){cb(false);};
-      a.play().catch(function(){cb(false);});
-    },
-    function(cb){
-      var url='https://api.voicerss.org/?key=fa_voice&hl=fa-ir&src='+encodeURIComponent(text)+'&c=MP3&f=44khz_16bit_mono';
-      var a=new Audio(url);
-      currentAudio=a;
-      a.onplaying=function(){cb(true);};
-      a.onended=function(){if(btn)btn.classList.remove('playing');if(status)status.textContent='✓ صدا پخش شد';};
-      a.onerror=function(){cb(false);};
-      a.play().catch(function(){cb(false);});
-    }
-  ];
-
-  var idx=0;
-  function tryNext(){
-    if(idx>=services.length){
-      if(btn){btn.classList.remove('playing');btn.classList.add('error');}
-      if(status){status.textContent='صدا پخش نشد. دکمه‌ی پایین را امتحان کنید.';status.classList.add('error');}
-      if(letterBtn)letterBtn.classList.add('show');
-      return;
-    }
-    var svc=services[idx];
-    idx++;
-    svc(function(ok){
-      if(!ok){tryNext();}
-      else{if(status)status.textContent='';}
+  var url=audioUrls[text];
+  if(url && url.trim()!==''){
+    if(btn)btn.classList.add('playing');
+    if(status)status.textContent='در حال خواندن کلمه...';
+    var a=new Audio(url);
+    currentAudio=a;
+    a.onplaying=function(){if(status)status.textContent='';};
+    a.onended=function(){if(btn)btn.classList.remove('playing');if(status)status.textContent='✓ صدا پخش شد';};
+    a.onerror=function(){
+      if(btn)btn.classList.remove('playing');
+      if(status){status.textContent='خطا در پخش، ملودی جایگزین شد';status.classList.add('error');}
+      playLetterMelody(text);
+    };
+    a.play().catch(function(){
+      if(btn)btn.classList.remove('playing');
+      if(status){status.textContent='روی دکمه بزنید تا صدا پخش شود';status.classList.add('error');}
     });
-    setTimeout(function(){
-      if(currentAudio&&currentAudio.paused&&idx<services.length){tryNext();}
-    },1500);
+  } else {
+    if(btn)btn.classList.add('playing');
+    if(status){status.textContent='این کلمه لینک صوتی ندارد - ملودی حروف';status.classList.add('error');}
+    playLetterMelody(text);
   }
-  tryNext();
 }
 
 function playLetterMelody(text){
@@ -327,7 +328,6 @@ function startWord(){
       '<div class="speak-btn" id="speakBtn" title="برای شنیدن کلمه بزن">🔊</div>'+
       '<div class="speak-hint">روی دکمه‌ی صدا بزن تا کلمه خوانده شود</div>'+
       '<div class="speak-status" id="speakStatus"></div>'+
-      '<button class="letter-btn" id="letterBtn" onclick="playLetterMelody(currentWord)">🎵 پخش با آهنگ</button>'+
     '</div>'+
     '<div class="slots" id="slotsBox">'+slotsHtml+'</div>'+
     '<div class="letters-title">حروف را بکش و در جای خود بگذار:</div>'+
@@ -339,8 +339,8 @@ function startWord(){
   document.querySelectorAll('.letter-card').forEach(function(lc){lc.addEventListener('pointerdown',startDrag);});
   document.querySelectorAll('.haraka-card').forEach(function(hc){hc.addEventListener('pointerdown',startDrag);});
 }
-  </script>
-  <script>
+</script>
+<script>
 function startDrag(e){
   var el=e.currentTarget;
   if(el.classList.contains('used'))return;
